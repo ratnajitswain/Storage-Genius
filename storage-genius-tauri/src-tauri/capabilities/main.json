@@ -1,0 +1,18 @@
+{
+  "identifier": "main-capability",
+  "description": "Main app permissions",
+  "windows": ["main"],
+  "permissions": [
+    "core:default",
+    "core:window:default",
+    "core:window:allow-close",
+    "core:window:allow-minimize",
+    "core:window:allow-toggle-maximize",
+    "core:window:allow-start-dragging",
+    "shell:default",
+    "shell:allow-open",
+    "dialog:default",
+    "dialog:allow-confirm",
+    "os:default"
+  ]
+}

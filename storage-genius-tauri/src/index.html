@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StorageGenius</title>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #08080d;
+      --surface: #101018;
+      --surface-hover: #181824;
+      --card: #13131d;
+      --border: rgba(255,255,255,0.04);
+      --border-active: rgba(255,255,255,0.09);
+      --text: #ededf4;
+      --text-muted: #8585a0;
+      --text-dim: #4e4e68;
+      --accent: #818cf8;
+      --accent-soft: rgba(129,140,248,0.12);
+      --accent-glow: rgba(129,140,248,0.25);
+      --danger: #f87171;
+      --danger-soft: rgba(248,113,113,0.1);
+      --warning: #fbbf24;
+      --warning-soft: rgba(251,191,36,0.1);
+      --success: #34d399;
+      --success-soft: rgba(52,211,153,0.1);
+      --blue: #60a5fa;
+      --purple: #c084fc;
+      --pink: #f472b6;
+      --cyan: #22d3ee;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; overflow: hidden; }
+    body {
+      font-family: 'Outfit', system-ui, sans-serif;
+      background: var(--bg); color: var(--text);
+    }
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border-active); border-radius: 3px; }
+
+    /* ── Titlebar ── */
+    .titlebar {
+      height: 40px; display: flex; align-items: center;
+      justify-content: space-between; padding: 0 14px;
+      background: var(--bg); border-bottom: 1px solid var(--border);
+      user-select: none; position: relative; z-index: 200;
+    }
+    .titlebar-drag { position:absolute; inset:0; z-index:0; }
+    .titlebar-brand {
+      display: flex; align-items: center; gap: 9px;
+      font-size: 12px; font-weight: 600; color: var(--text-muted);
+      z-index: 1; pointer-events: none;
+    }
+    .titlebar-brand .logo {
+      width: 20px; height: 20px; border-radius: 6px;
+      background: linear-gradient(135deg, var(--accent), var(--purple));
+      display: grid; place-items: center;
+      font-size: 11px; color: #fff; font-weight: 800;
+    }
+    .titlebar-controls { display: flex; z-index: 1; }
+    .tb { width: 40px; height: 40px; border: none; background: none;
+      color: var(--text-dim); font-size: 15px; cursor: pointer;
+      display: grid; place-items: center; transition: all .12s; }
+    .tb:hover { background: var(--surface-hover); color: var(--text); }
+    .tb.close:hover { background: var(--danger); color: #fff; }
+
+    /* ── Layout ── */
+    .layout { display: flex; height: calc(100vh - 40px); }
+
+    /* ── Sidebar ── */
+    .sidebar {
+      width: 230px; background: var(--surface);
+      border-right: 1px solid var(--border);
+      padding: 16px 10px; display: flex;
+      flex-direction: column; flex-shrink: 0; overflow-y: auto;
+    }
+    .sb-label {
+      font-size: 9.5px; text-transform: uppercase; letter-spacing: 1.8px;
+      color: var(--text-dim); padding: 14px 14px 6px; font-weight: 700;
+    }
+    .nav {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 14px; border-radius: 10px; cursor: pointer;
+      font-size: 13px; font-weight: 500; color: var(--text-muted);
+      transition: all .15s; border: 1px solid transparent; margin-bottom: 2px;
+    }
+    .nav:hover { background: var(--surface-hover); color: var(--text); }
+    .nav.active { background: var(--accent-soft); color: var(--accent); border-color: rgba(129,140,248,0.12); }
+    .nav .ico { font-size: 16px; width: 22px; text-align: center; }
+    .nav .badge {
+      margin-left: auto; font-size: 10px; padding: 2px 7px;
+      border-radius: 10px; font-weight: 600;
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .bdg-d { background: var(--danger-soft); color: var(--danger); }
+    .bdg-w { background: var(--warning-soft); color: var(--warning); }
+
+    .sb-footer {
+      margin-top: auto; padding: 16px;
+      background: var(--card); border-radius: var(--radius);
+      border: 1px solid var(--border);
+    }
+
+    /* ── Main ── */
+    .main { flex: 1; overflow-y: auto; padding: 28px 34px; }
+
+    /* ── Components ── */
+    .hdr { margin-bottom: 26px; }
+    .hdr h1 { font-size: 24px; font-weight: 700; letter-spacing: -0.5px; }
+    .hdr p { font-size: 13px; color: var(--text-muted); margin-top: 3px; }
+
+    .g { display: grid; gap: 16px; }
+    .g2 { grid-template-columns: 1fr 1fr; }
+    .g3 { grid-template-columns: 1fr 1fr 1fr; }
+    .g4 { grid-template-columns: 1fr 1fr 1fr 1fr; }
+
+    .c {
+      background: var(--surface); border-radius: var(--radius);
+      border: 1px solid var(--border); padding: 22px;
+      transition: border-color .2s;
+    }
+    .c:hover { border-color: var(--border-active); }
+    .ct {
+      font-size: 10px; text-transform: uppercase; letter-spacing: 1.3px;
+      color: var(--text-dim); margin-bottom: 12px; font-weight: 700;
+    }
+
+    .sv {
+      font-size: 26px; font-weight: 700;
+      font-family: 'JetBrains Mono', monospace; letter-spacing: -1px;
+    }
+    .ss { font-size: 11px; color: var(--text-dim); margin-top: 4px; }
+
+    /* ── Storage Bar ── */
+    .sbar { display: flex; height: 10px; border-radius: 5px; overflow: hidden; gap: 2px; }
+    .sbar > div { min-width: 3px; border-radius: 2px; opacity: .85; transition: width .8s; }
+
+    /* ── Progress ── */
+    .prog { height: 5px; border-radius: 3px; background: var(--card); overflow: hidden; }
+    .prog-fill { height: 100%; border-radius: 3px; transition: width .6s ease; }
+
+    /* ── Gauge ── */
+    .gauge { position: relative; display: inline-block; }
+    .gauge-mid {
+      position: absolute; inset: 0; display: flex;
+      flex-direction: column; align-items: center; justify-content: center;
+    }
+    .gauge-pct {
+      font-size: 34px; font-weight: 700;
+      font-family: 'JetBrains Mono', monospace; letter-spacing: -2px;
+    }
+    .gauge-lbl {
+      font-size: 10px; color: var(--text-muted);
+      text-transform: uppercase; letter-spacing: 2px;
+    }
+
+    /* ── Badges ── */
+    .rsk {
+      padding: 3px 10px; border-radius: 20px; font-size: 10px;
+      font-weight: 600; letter-spacing: .3px; display: inline-block;
+    }
+    .rsk-s { color: var(--success); background: var(--success-soft); border: 1px solid rgba(52,211,153,.15); }
+    .rsk-r { color: var(--warning); background: var(--warning-soft); border: 1px solid rgba(251,191,36,.15); }
+    .rsk-c { color: var(--danger); background: var(--danger-soft); border: 1px solid rgba(248,113,113,.15); }
+
+    /* ── Buttons ── */
+    .btn {
+      padding: 9px 20px; border-radius: 10px; border: none;
+      font-size: 13px; font-weight: 600; cursor: pointer;
+      font-family: 'Outfit', sans-serif; transition: all .15s;
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .btn-p {
+      background: linear-gradient(135deg, var(--accent), var(--purple));
+      color: #fff; box-shadow: 0 4px 16px var(--accent-glow);
+    }
+    .btn-p:hover { opacity: .9; transform: translateY(-1px); }
+    .btn-s { background: var(--success-soft); color: var(--success); border: 1px solid rgba(52,211,153,.2); }
+    .btn-d { background: var(--danger); color: #fff; }
+    .btn-g { background: none; color: var(--text-muted); border: 1px solid var(--border); }
+    .btn-g:hover { background: var(--surface-hover); color: var(--text); }
+
+    /* ── Rec Item ── */
+    .ri {
+      background: var(--surface); border-radius: var(--radius);
+      border: 1px solid var(--border); overflow: hidden;
+      margin-bottom: 10px; transition: all .2s;
+    }
+    .ri.sel { background: var(--accent-soft); border-color: rgba(129,140,248,.2); }
+    .ri-h {
+      display: flex; align-items: center; gap: 14px;
+      padding: 16px 20px; cursor: pointer;
+    }
+    .chk {
+      width: 20px; height: 20px; border-radius: 6px;
+      border: 2px solid var(--text-dim); background: none;
+      display: grid; place-items: center; cursor: pointer;
+      transition: all .15s; flex-shrink: 0; font-size: 11px;
+      color: #fff; font-weight: 700;
+    }
+    .chk.on { background: var(--accent); border-color: var(--accent); }
+    .ri-info { flex: 1; min-width: 0; }
+    .ri-t { font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .ri-r { font-size: 12px; color: var(--text-muted); margin-top: 3px; }
+    .ri-sz { text-align: right; flex-shrink: 0; }
+    .ri-sz .sz { font-size: 18px; font-weight: 700; font-family: 'JetBrains Mono'; letter-spacing: -.5px; }
+    .ri-sz .fc { font-size: 11px; color: var(--text-dim); margin-top: 2px; }
+    .ri-exp { font-size: 13px; color: var(--text-dim); transition: transform .2s; }
+    .ri-exp.open { transform: rotate(180deg); }
+    .ri-det { padding: 0 20px 16px; border-top: 1px solid var(--border); padding-top: 14px; }
+
+    /* ── File row ── */
+    .fr {
+      display: flex; align-items: center; gap: 14px;
+      padding: 10px 0; border-bottom: 1px solid var(--border);
+    }
+    .fr:last-child { border-bottom: none; }
+    .fi {
+      width: 36px; height: 36px; border-radius: 8px;
+      background: var(--card); border: 1px solid var(--border);
+      display: grid; place-items: center; font-size: 14px; flex-shrink: 0;
+    }
+    .fn { flex: 1; min-width: 0; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .fm { font-size: 11px; color: var(--text-dim); margin-top: 2px; }
+    .fsz { font-size: 13px; font-weight: 600; font-family: 'JetBrains Mono'; flex-shrink: 0; }
+    .fa {
+      padding: 5px 10px; border-radius: 6px; border: 1px solid var(--border);
+      background: none; color: var(--text-muted); cursor: pointer;
+      font-size: 11px; font-family: 'Outfit'; transition: all .15s;
+    }
+    .fa:hover { background: var(--surface-hover); color: var(--text); }
+    .fa.del:hover { background: var(--danger-soft); color: var(--danger); border-color: rgba(248,113,113,.2); }
+
+    /* ── App row ── */
+    .ar {
+      display: flex; align-items: center; gap: 14px;
+      padding: 12px 16px; border-radius: 10px;
+      background: var(--card); border: 1px solid var(--border);
+      margin-bottom: 8px; transition: border-color .15s;
+    }
+    .ar:hover { border-color: var(--border-active); }
+
+    /* ── Freed badge ── */
+    .freed {
+      padding: 6px 14px; border-radius: 8px;
+      background: var(--success-soft); color: var(--success);
+      font-size: 12px; font-weight: 600;
+      border: 1px solid rgba(52,211,153,.15);
+    }
+
+    /* ── Empty ── */
+    .empty { text-align: center; padding: 60px 20px; color: var(--text-muted); }
+    .empty .eico { font-size: 48px; margin-bottom: 16px; opacity: .5; }
+
+    /* ── Animations ── */
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes fadeUp { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } }
+    @keyframes pulse { 0%,100% { opacity:1; } 50% { opacity:.5; } }
+    .fu { animation: fadeUp .4s ease both; }
+    .fu1 { animation-delay: .05s; }
+    .fu2 { animation-delay: .1s; }
+    .fu3 { animation-delay: .15s; }
+
+    /* ── Scan screen ── */
+    .scan {
+      display: flex; align-items: center; justify-content: center;
+      flex-direction: column; height: 100%;
+    }
+    .scan svg { animation: spin 2s linear infinite; }
+  </style>
+</head>
+<body>
+
+  <!-- Titlebar -->
+  <div class="titlebar">
+    <div class="titlebar-drag" data-tauri-drag-region></div>
+    <div class="titlebar-brand">
+      <div class="logo">◆</div>
+      <span>StorageGenius</span>
+    </div>
+    <div class="titlebar-controls">
+      <button class="tb" id="btn-min">─</button>
+      <button class="tb" id="btn-max">□</button>
+      <button class="tb close" id="btn-close">✕</button>
+    </div>
+  </div>
+
+  <div class="layout">
+    <nav class="sidebar" id="sidebar"></nav>
+    <main class="main" id="main">
+      <div class="scan" id="scan-screen">
+        <div style="position:relative;width:100px;height:100px;margin-bottom:32px">
+          <svg width="100" height="100">
+            <circle cx="50" cy="50" r="42" fill="none" stroke="rgba(255,255,255,.05)" stroke-width="3"/>
+            <circle cx="50" cy="50" r="42" fill="none" stroke="var(--accent)" stroke-width="3"
+              stroke-dasharray="264" stroke-dashoffset="264" stroke-linecap="round" id="scan-ring"/>
+          </svg>
+          <div style="position:absolute;inset:0;display:grid;place-items:center;
+            font-family:'JetBrains Mono';font-size:18px;font-weight:600" id="scan-pct">0%</div>
+        </div>
+        <h2 style="font-size:18px;font-weight:600;margin-bottom:8px">Scanning Your Storage</h2>
+        <p style="color:var(--text-muted);font-size:13px" id="scan-status">Initializing...</p>
+      </div>
+    </main>
+  </div>
+
+<script>
+// ═══════════════════════════════════════
+//  TAURI INVOKE WRAPPER
+// ═══════════════════════════════════════
+const { invoke } = window.__TAURI__.core;
+const { getCurrentWindow } = window.__TAURI__.window;
+
+const appWindow = getCurrentWindow();
+
+document.getElementById('btn-min').addEventListener('click', () => appWindow.minimize());
+document.getElementById('btn-max').addEventListener('click', () => appWindow.toggleMaximize());
+document.getElementById('btn-close').addEventListener('click', () => appWindow.close());
+
+// ═══════════════════════════════════════
+//  STATE
+// ═══════════════════════════════════════
+const S = {
+  drives: [], selectedDrive: null, categories: [], largeFiles: [],
+  oldDownloads: [], tempInfo: null, recycleBin: null, duplicates: [],
+  installedApps: [], systemInfo: null, view: 'overview',
+  selected: new Set(), totalFreed: 0, expanded: null,
+};
+
+// ═══════════════════════════════════════
+//  HELPERS
+// ═══════════════════════════════════════
+function fmt(b) {
+  if (!b||b<=0) return '0 B';
+  if (b>=1e12) return (b/1e12).toFixed(1)+' TB';
+  if (b>=1e9) return (b/1e9).toFixed(1)+' GB';
+  if (b>=1e6) return (b/1e6).toFixed(1)+' MB';
+  if (b>=1e3) return (b/1e3).toFixed(1)+' KB';
+  return b+' B';
+}
+function extIcon(ext) {
+  const m={exe:'⚙️',msi:'📦',zip:'🗜️',rar:'🗜️','7z':'🗜️',iso:'💿',mp4:'🎬',mkv:'🎬',avi:'🎬',mov:'🎬',mp3:'🎵',flac:'🎵',wav:'🎵',jpg:'🖼️',jpeg:'🖼️',png:'🖼️',gif:'🖼️',psd:'🎨',pdf:'📕',doc:'📄',docx:'📄',xls:'📊',xlsx:'📊',ppt:'📽️',pptx:'📽️',log:'📝',txt:'📝',tmp:'🗑️',dll:'⚙️'};
+  return m[ext]||'📄';
+}
+function pctClr(p) { return p>90?'var(--danger)':p>75?'var(--warning)':'var(--accent)'; }
+function ago(d) {
+  if(!d)return '';
+  const days=Math.floor((Date.now()-new Date(d).getTime())/864e5);
+  if(days===0)return 'Today'; if(days===1)return 'Yesterday';
+  if(days<30)return days+' days ago'; if(days<365)return Math.floor(days/30)+' months ago';
+  return Math.floor(days/365)+' years ago';
+}
+const $=id=>document.getElementById(id);
+
+// ═══════════════════════════════════════
+//  SCAN
+// ═══════════════════════════════════════
+async function scan() {
+  const ring=$('scan-ring'), pct=$('scan-pct'), status=$('scan-status');
+  const up=(p,t)=>{ring.style.strokeDashoffset=264-(p/100)*264;pct.textContent=Math.round(p)+'%';if(t)status.textContent=t;};
+
+  try {
+    up(5,'Getting system info...');
+    S.systemInfo = await invoke('get_system_info');
+
+    up(10,'Enumerating drives...');
+    S.drives = await invoke('get_drives');
+    S.selectedDrive = S.drives[0];
+
+    up(20,'Scanning categories...');
+    S.categories = await invoke('scan_categories',{driveLetter:S.selectedDrive.letter});
+
+    up(35,'Finding large files...');
+    S.largeFiles = await invoke('find_large_files',{dirPath:S.systemInfo.home_dir,minSizeMb:50});
+
+    up(50,'Checking old downloads...');
+    S.oldDownloads = await invoke('find_old_downloads',{daysOld:60});
+
+    up(60,'Analyzing temp files...');
+    S.tempInfo = await invoke('get_temp_info');
+
+    up(70,'Checking Recycle Bin...');
+    S.recycleBin = await invoke('get_recycle_bin_size');
+
+    up(80,'Scanning for duplicates...');
+    S.duplicates = await invoke('find_duplicates',{dirPath:S.systemInfo.home_dir});
+
+    up(90,'Getting installed apps...');
+    S.installedApps = await invoke('get_installed_apps');
+
+    up(100,'Done!');
+  } catch(e) { console.error(e); up(100,'Scan completed with errors'); }
+
+  setTimeout(()=>render(),400);
+}
+
+// ═══════════════════════════════════════
+//  RECOMMENDATIONS
+// ═══════════════════════════════════════
+function recs() {
+  const r=[];
+  if(S.tempInfo && S.tempInfo.total_size>0)
+    r.push({id:'temp',title:'Temp Files & System Cache',size:S.tempInfo.total_size,files:S.tempInfo.total_files,risk:'safe',reason:'Temporary files, crash dumps, logs. Regenerate as needed.',action:'cleanTemp'});
+  if(S.recycleBin && S.recycleBin.size>0)
+    r.push({id:'recycle',title:'Recycle Bin',size:S.recycleBin.size,files:S.recycleBin.count,risk:'safe',reason:'Previously deleted files still occupying space.',action:'emptyBin'});
+  if(S.oldDownloads.length>0) {
+    const t=S.oldDownloads.reduce((a,f)=>a+f.size,0);
+    r.push({id:'downloads',title:'Old Downloads (60+ days)',size:t,files:S.oldDownloads.length,risk:'review',reason:'Installers, archives, and files older than 60 days.',action:'delDownloads',items:S.oldDownloads.slice(0,20)});
+  }
+  if(S.duplicates.length>0) {
+    const t=S.duplicates.reduce((a,d)=>a+d.wasted_space,0);
+    r.push({id:'dups',title:'Potential Duplicates',size:t,files:S.duplicates.reduce((a,d)=>a+d.count,0),risk:'review',reason:S.duplicates.length+' sets of same-size files found.'});
+  }
+  if(S.largeFiles.length>0) {
+    const t=S.largeFiles.reduce((a,f)=>a+f.size,0);
+    r.push({id:'large',title:'Large Files (50MB+)',size:t,files:S.largeFiles.length,risk:'caution',reason:'Large files in user directory. Review individually.',items:S.largeFiles.slice(0,20)});
+  }
+  return r.sort((a,b)=>{const o={safe:0,review:1,caution:2};return o[a.risk]-o[b.risk]||b.size-a.size;});
+}
+
+// ═══════════════════════════════════════
+//  RENDER
+// ═══════════════════════════════════════
+function render() { renderSB(); renderMain(); }
+
+function renderSB() {
+  const d=S.selectedDrive; if(!d)return;
+  const p=d.total>0?(d.used/d.total*100):0;
+  const R=recs();
+  $('sidebar').innerHTML=`
+    <div class="sb-label">Navigate</div>
+    ${[{id:'overview',ico:'◉',lbl:'Overview'},{id:'recommendations',ico:'✦',lbl:'Smart Clean',badge:R.length,bc:'bdg-d'},{id:'categories',ico:'◈',lbl:'Categories'},{id:'large-files',ico:'▣',lbl:'Large Files',badge:S.largeFiles.length,bc:'bdg-w'},{id:'apps',ico:'📦',lbl:'Applications'}]
+      .map(n=>`<div class="nav ${S.view===n.id?'active':''}" onclick="go('${n.id}')"><span class="ico">${n.ico}</span><span>${n.lbl}</span>${n.badge?`<span class="badge ${n.bc}">${n.badge}</span>`:''}</div>`).join('')}
+    <div class="sb-label" style="margin-top:18px">Drives</div>
+    ${S.drives.map(dr=>{const dp=dr.total>0?(dr.used/dr.total*100):0;return`
+      <div class="nav" onclick="selDrive('${dr.letter}')" style="flex-direction:column;align-items:stretch;gap:6px">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <span style="font-size:13px;font-weight:500">${dr.letter} ${dr.name?'('+dr.name+')':''}</span>
+          <span style="font-size:11px;color:var(--text-dim);font-family:'JetBrains Mono'">${dp.toFixed(0)}%</span>
+        </div>
+        <div class="prog"><div class="prog-fill" style="width:${dp}%;background:${pctClr(dp)}"></div></div>
+      </div>`;}).join('')}
+    <div class="sb-footer">
+      ${S.totalFreed>0?`<div class="freed" style="margin-bottom:10px">✓ ${fmt(S.totalFreed)} freed</div>`:''}
+      <div style="font-size:11px;color:var(--text-dim);margin-bottom:6px">${d.letter} ${d.fs_type}</div>
+      <div class="prog" style="margin-bottom:6px"><div class="prog-fill" style="width:${p}%;background:${pctClr(p)}"></div></div>
+      <div style="display:flex;justify-content:space-between;font-size:11px;font-family:'JetBrains Mono';color:var(--text-muted)">
+        <span>${fmt(d.used)} used</span><span>${fmt(d.free)} free</span>
+      </div>
+    </div>`;
+}
+
+function renderMain() {
+  const el=$('main');
+  switch(S.view) {
+    case 'overview': return vOverview(el);
+    case 'recommendations': return vRecs(el);
+    case 'categories': return vCats(el);
+    case 'large-files': return vLarge(el);
+    case 'apps': return vApps(el);
+  }
+}
+
+// ── Overview ──
+function vOverview(el) {
+  const d=S.selectedDrive, p=d.total>0?(d.used/d.total*100):0;
+  const r=85,circ=2*Math.PI*r,off=circ-(p/100)*circ,clr=pctClr(p);
+  const R=recs(), totalRec=R.reduce((a,r)=>a+r.size,0);
+  const cc=['var(--blue)','var(--purple)','var(--accent)','var(--pink)','var(--warning)','var(--danger)','var(--cyan)'];
+
+  el.innerHTML=`
+    <div class="hdr fu"><h1>Storage Overview</h1><p>${S.systemInfo?S.systemInfo.hostname:'PC'} — ${d.letter} Drive</p></div>
+    <div class="g g3 fu fu1" style="margin-bottom:20px">
+      <div class="c" style="display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px">
+        <div class="gauge">
+          <svg width="190" height="190" style="transform:rotate(-90deg)">
+            <circle cx="95" cy="95" r="${r}" fill="none" stroke="var(--border)" stroke-width="6"/>
+            <circle cx="95" cy="95" r="${r}" fill="none" stroke="${clr}" stroke-width="6"
+              stroke-dasharray="${circ}" stroke-dashoffset="${off}" stroke-linecap="round" style="transition:stroke-dashoffset 1.2s"/>
+          </svg>
+          <div class="gauge-mid"><span class="gauge-pct">${p.toFixed(1)}%</span><span class="gauge-lbl">Used</span></div>
+        </div>
+        <div style="margin-top:14px;text-align:center">
+          <div style="font-size:13px;color:var(--text-muted)">${fmt(d.used)} of ${fmt(d.total)}</div>
+          <div style="font-size:12px;margin-top:4px;color:${p>90?'var(--danger)':'var(--success)'};font-weight:600">${fmt(d.free)} free</div>
+        </div>
+      </div>
+      <div class="c">
+        <div class="ct">Storage Breakdown</div>
+        <div class="sbar" style="margin-bottom:16px">
+          ${S.categories.map((c,i)=>`<div style="width:${Math.max((c.size/d.total)*100,.5)}%;background:${cc[i%cc.length]}" title="${c.name}: ${fmt(c.size)}"></div>`).join('')}
+          <div style="flex:1;background:rgba(52,211,153,.15);border-radius:2px"></div>
+        </div>
+        ${S.categories.map((c,i)=>`<div style="display:flex;align-items:center;gap:8px;padding:3px 0">
+          <div style="width:8px;height:8px;border-radius:3px;background:${cc[i%cc.length]};flex-shrink:0"></div>
+          <span style="flex:1;font-size:12px;color:var(--text-muted)">${c.name}</span>
+          <span style="font-size:12px;font-family:'JetBrains Mono';font-weight:500">${fmt(c.size)}</span>
+        </div>`).join('')}
+      </div>
+      <div class="c" style="background:linear-gradient(135deg,rgba(248,113,113,.07),rgba(251,191,36,.04))">
+        <div style="font-size:10px;color:var(--danger);font-weight:700;text-transform:uppercase;letter-spacing:1.5px;margin-bottom:10px">⚠ Reclaimable</div>
+        <div class="sv">${fmt(totalRec)}</div>
+        <div class="ss">${R.length} recommendations</div>
+        <button class="btn btn-d" style="margin-top:18px;width:100%" onclick="go('recommendations')">Smart Clean →</button>
+        <div style="margin-top:18px;padding-top:14px;border-top:1px solid var(--border)">
+          <div style="font-size:11px;color:var(--text-dim);margin-bottom:8px">Quick Actions</div>
+          <button class="btn btn-g" style="width:100%;margin-bottom:6px;justify-content:center" onclick="qTemp()">🗑️ Clean Temp</button>
+          <button class="btn btn-g" style="width:100%;justify-content:center" onclick="qBin()">♻️ Empty Bin</button>
+        </div>
+      </div>
+    </div>
+    <div class="g g4 fu fu2" style="margin-bottom:20px">
+      ${[{l:'Files Scanned',v:S.categories.reduce((a,c)=>a+c.items,0).toLocaleString(),i:'📊',c:'var(--accent)'},
+        {l:'Temp Files',v:fmt(S.tempInfo?.total_size||0),i:'🗑️',c:'var(--warning)'},
+        {l:'Recycle Bin',v:fmt(S.recycleBin?.size||0),i:'♻️',c:'var(--danger)'},
+        {l:'Duplicate Sets',v:S.duplicates.length+'',i:'⊘',c:'var(--purple)'}]
+        .map(x=>`<div class="c"><div style="display:flex;justify-content:space-between;align-items:start"><span class="ct" style="margin:0">${x.l}</span><span style="font-size:16px;opacity:.6">${x.i}</span></div><div class="sv" style="font-size:22px;color:${x.c};margin-top:10px">${x.v}</div></div>`).join('')}
+    </div>
+    <div class="c fu fu3">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+        <span class="ct" style="margin:0">Largest Files</span>
+        <button class="btn btn-g" style="font-size:11px;padding:5px 12px" onclick="go('large-files')">View All →</button>
+      </div>
+      ${S.largeFiles.slice(0,5).map(f=>`<div class="fr"><div class="fi">${extIcon(f.ext)}</div><div style="flex:1;min-width:0"><div class="fn">${f.name}</div><div class="fm">${ago(f.modified)} · .${f.ext||'?'}</div></div><span class="fsz">${fmt(f.size)}</span><button class="fa" onclick="openFile('${esc(f.path)}')">Open</button></div>`).join('')||'<div class="empty"><div class="eico">📂</div><p>No large files found</p></div>'}
+    </div>`;
+}
+
+// ── Recommendations ──
+function vRecs(el) {
+  const R=recs();
+  const selSz=[...S.selected].reduce((a,id)=>{const r=R.find(x=>x.id===id);return a+(r?r.size:0);},0);
+
+  el.innerHTML=`
+    <div class="hdr fu"><h1>Smart Cleanup</h1><p>Recommendations sorted by safety and impact</p></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;flex-wrap:wrap;gap:10px" class="fu fu1">
+      <div></div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <button class="btn btn-s" onclick="selSafe()">Select All Safe</button>
+        ${S.selected.size>0?`<button class="btn btn-p" onclick="execClean()">Clean ${fmt(selSz)} →</button>`:''}
+      </div>
+    </div>
+    <div class="g g3 fu fu2" style="margin-bottom:20px">
+      ${[{l:'Safe to Delete',rs:R.filter(r=>r.risk==='safe'),c:'var(--success)'},{l:'Review Needed',rs:R.filter(r=>r.risk==='review'),c:'var(--warning)'},{l:'Use Caution',rs:R.filter(r=>r.risk==='caution'),c:'var(--danger)'}]
+        .map(g=>`<div class="c"><div style="display:flex;align-items:center;gap:8px;margin-bottom:10px"><div style="width:8px;height:8px;border-radius:50%;background:${g.c}"></div><span style="font-size:12px;color:var(--text-muted)">${g.l}</span></div><div class="sv" style="font-size:22px">${fmt(g.rs.reduce((a,r)=>a+r.size,0))}</div><div class="ss">${g.rs.length} items</div></div>`).join('')}
+    </div>
+    <div class="fu fu3">
+      ${R.map(r=>{
+        const sel=S.selected.has(r.id), exp=S.expanded===r.id;
+        const bc=r.risk==='safe'?'rsk-s':r.risk==='review'?'rsk-r':'rsk-c';
+        const bl=r.risk==='safe'?'Safe to Delete':r.risk==='review'?'Review First':'Use Caution';
+        return`<div class="ri ${sel?'sel':''}">
+          <div class="ri-h" onclick="togExp('${r.id}')">
+            <div class="chk ${sel?'on':''}" onclick="event.stopPropagation();togSel('${r.id}')">${sel?'✓':''}</div>
+            <div class="ri-info"><div class="ri-t">${r.title} <span class="rsk ${bc}">${bl}</span></div><div class="ri-r">${r.reason}</div></div>
+            <div class="ri-sz"><div class="sz">${fmt(r.size)}</div><div class="fc">${(r.files||0).toLocaleString()} files</div></div>
+            <span class="ri-exp ${exp?'open':''}">▾</span>
+          </div>
+          ${exp&&r.items?`<div class="ri-det">
+            <div style="font-size:11px;color:var(--text-dim);text-transform:uppercase;letter-spacing:1px;margin-bottom:10px">File Preview</div>
+            ${r.items.slice(0,8).map(f=>`<div class="fr"><div class="fi">${extIcon(f.ext)}</div><div style="flex:1;min-width:0"><div class="fn">${f.name}</div><div class="fm">${ago(f.modified)}</div></div><span class="fsz">${fmt(f.size)}</span><button class="fa" onclick="openFile('${esc(f.path)}')">📂</button></div>`).join('')}
+            ${r.items.length>8?`<div style="font-size:12px;color:var(--text-dim);padding:8px 0">...and ${r.items.length-8} more</div>`:''}
+          </div>`:''}
+        </div>`;}).join('')}
+    </div>`;
+}
+
+// ── Categories ──
+function vCats(el) {
+  const d=S.selectedDrive;
+  const cc=['var(--blue)','var(--purple)','var(--accent)','var(--pink)','var(--warning)','var(--danger)','var(--cyan)'];
+  const mx=Math.max(...S.categories.map(c=>c.size),1);
+  el.innerHTML=`
+    <div class="hdr fu"><h1>Category Breakdown</h1><p>Detailed scan of ${d.letter} drive</p></div>
+    <div class="g g2 fu fu1">
+      ${S.categories.map((c,i)=>`<div class="c">
+        <div style="display:flex;justify-content:space-between;align-items:start;margin-bottom:16px">
+          <div style="display:flex;align-items:center;gap:10px"><span style="font-size:28px">${c.icon}</span><div><div style="font-size:15px;font-weight:600">${c.name}</div><div style="font-size:11px;color:var(--text-dim)">${c.items.toLocaleString()} items</div></div></div>
+          <div style="text-align:right"><div style="font-size:20px;font-weight:700;font-family:'JetBrains Mono'">${fmt(c.size)}</div><div style="font-size:11px;color:var(--text-dim)">${d.used>0?((c.size/d.used)*100).toFixed(1):0}%</div></div>
+        </div>
+        <div class="prog" style="height:6px;margin-bottom:10px"><div class="prog-fill" style="width:${(c.size/mx)*100}%;background:${cc[i%cc.length]}"></div></div>
+        <div style="font-size:11px;color:var(--text-dim);font-family:'JetBrains Mono'">${c.paths.map(p=>`<div style="padding:2px 0;cursor:pointer" onclick="openFile('${esc(p)}')">${p}</div>`).join('')}</div>
+      </div>`).join('')}
+    </div>`;
+}
+
+// ── Large Files ──
+function vLarge(el) {
+  el.innerHTML=`
+    <div class="hdr fu"><h1>Large Files</h1><p>${S.largeFiles.length} files over 50 MB</p></div>
+    <div class="c fu fu1">
+      ${S.largeFiles.length>0?S.largeFiles.map(f=>`<div class="fr"><div class="fi">${extIcon(f.ext)}</div><div style="flex:1;min-width:0"><div class="fn" title="${f.path}">${f.name}</div><div class="fm">${f.path.replace(f.name,'')} · ${ago(f.modified)}</div></div><span class="fsz">${fmt(f.size)}</span><button class="fa" onclick="openFile('${esc(f.path)}')">Open</button><button class="fa del" onclick="delOne('${esc(f.path)}',${f.size})">Delete</button></div>`).join('')
+      :'<div class="empty"><div class="eico">✨</div><p>No large files found</p></div>'}
+    </div>`;
+}
+
+// ── Apps ──
+function vApps(el) {
+  el.innerHTML=`
+    <div class="hdr fu"><h1>Installed Applications</h1><p>${S.installedApps.length} apps sorted by size</p></div>
+    <div class="fu fu1">
+      ${S.installedApps.slice(0,50).map(a=>`<div class="ar"><div class="fi">📦</div><div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:500">${a.name}</div><div class="fm">${a.publisher}${a.install_date?' · '+a.install_date:''}</div></div><span class="fsz">${fmt(a.size)}</span></div>`).join('')||'<div class="empty"><div class="eico">📦</div><p>No apps found</p></div>'}
+    </div>`;
+}
+
+// ═══════════════════════════════════════
+//  ACTIONS
+// ═══════════════════════════════════════
+function esc(s){return s.replace(/\\/g,'\\\\').replace(/'/g,"\\'");}
+function go(v){S.view=v;S.expanded=null;render();$('main').scrollTop=0;}
+function selDrive(l){S.selectedDrive=S.drives.find(d=>d.letter===l);render();}
+function togSel(id){S.selected.has(id)?S.selected.delete(id):S.selected.add(id);renderMain();}
+function togExp(id){S.expanded=S.expanded===id?null:id;renderMain();}
+function selSafe(){recs().filter(r=>r.risk==='safe').forEach(r=>S.selected.add(r.id));renderMain();}
+
+async function openFile(p) { try{await invoke('open_in_explorer',{path:p});}catch(e){console.error(e);} }
+
+async function execClean() {
+  const R=recs(), sel=[...S.selected];
+  let freed=0;
+  for(const id of sel) {
+    const r=R.find(x=>x.id===id); if(!r)continue;
+    try {
+      if(r.action==='cleanTemp'){const res=await invoke('clean_temp_files');freed+=res.freed_space;}
+      else if(r.action==='emptyBin'){await invoke('empty_recycle_bin');freed+=r.size;}
+      else if(r.action==='delDownloads'&&r.items){const items=r.items.map(f=>({path:f.path,size:f.size,move_to_trash:true}));const res=await invoke('delete_items',{items});freed+=res.freed_space;}
+    }catch(e){console.error(e);}
+  }
+  S.totalFreed+=freed; S.selected.clear();
+  await refresh(); render();
+}
+
+async function qTemp(){
+  try{const r=await invoke('clean_temp_files');S.totalFreed+=r.freed_space;await refresh();render();}catch(e){console.error(e);}
+}
+async function qBin(){
+  try{const prev=S.recycleBin?.size||0;await invoke('empty_recycle_bin');S.totalFreed+=prev;await refresh();render();}catch(e){console.error(e);}
+}
+async function delOne(p,sz){
+  if(!confirm('Move to Recycle Bin?'))return;
+  try{await invoke('delete_items',{items:[{path:p,size:sz,move_to_trash:true}]});S.totalFreed+=sz;S.largeFiles=S.largeFiles.filter(f=>f.path!==p);await refresh();render();}catch(e){console.error(e);}
+}
+
+async function refresh(){
+  try{
+    S.tempInfo=await invoke('get_temp_info');
+    S.recycleBin=await invoke('get_recycle_bin_size');
+    S.drives=await invoke('get_drives');
+    S.selectedDrive=S.drives.find(d=>d.letter===S.selectedDrive.letter)||S.drives[0];
+  }catch(e){console.error(e);}
+}
+
+// ═══════════════════════════════════════
+//  INIT
+// ═══════════════════════════════════════
+scan();
+</script>
+</body>
+</html>

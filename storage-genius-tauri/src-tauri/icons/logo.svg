@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-label="Storage Genius">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#4F46E5"/>
+      <stop offset="1" stop-color="#7C3AED"/>
+    </linearGradient>
+    <linearGradient id="hi" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.28"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="cap" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#E0DAFF"/>
+    </linearGradient>
+  </defs>
+
+  <rect x="0" y="0" width="1024" height="1024" rx="220" fill="url(#bg)"/>
+  <rect x="0" y="0" width="1024" height="1024" rx="220" fill="url(#hi)"/>
+
+  <!-- database body -->
+  <g transform="translate(282 272)">
+    <rect x="0" y="60" width="460" height="420" fill="#FFFFFF"/>
+    <ellipse cx="230" cy="480" rx="230" ry="60" fill="#FFFFFF"/>
+    <ellipse cx="230" cy="60" rx="230" ry="60" fill="url(#cap)"/>
+    <path d="M0 60 A230 60 0 0 0 460 60" fill="none" stroke="#4F46E5" stroke-opacity="0.45" stroke-width="5" stroke-linecap="round"/>
+    <path d="M0 200 A230 60 0 0 0 460 200" fill="none" stroke="#4F46E5" stroke-opacity="0.45" stroke-width="5" stroke-linecap="round"/>
+    <path d="M0 340 A230 60 0 0 0 460 340" fill="none" stroke="#4F46E5" stroke-opacity="0.45" stroke-width="5" stroke-linecap="round"/>
+  </g>
+
+  <!-- sparkles -->
+  <g fill="#FFFFFF">
+    <polygon points="722,242 735,229 752,242 735,255"/>
+    <polygon points="722,132 735,229 832,242 735,255 722,352 709,255 612,242 709,229"/>
+    <polygon points="252,362 257,357 270,362 257,367"/>
+    <polygon points="252,312 257,357 302,362 257,367 252,412 247,367 202,362 247,357"/>
+  </g>
+</svg>
