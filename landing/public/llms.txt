@@ -1,0 +1,42 @@
+# Storage Genius
+
+> Storage Genius is a free, native Windows storage manager that surfaces unused apps, runaway caches, duplicates, and large files — and cleans them safely.
+
+Storage Genius is a desktop application for Windows 10 and Windows 11. It is built with Rust and Tauri, ships as a ~1.8 MB installer, runs entirely on the user's machine, and has no telemetry, accounts, cloud sync, or background services. The product targets users who want to reclaim disk space without installing bloated cleaners or running scripts manually.
+
+## Primary
+
+- [Home](/): Overview, features, download, and FAQ.
+
+## Downloads
+
+- [Windows installer (NSIS, ~1.8 MB)](/downloads/StorageGenius-setup.exe): Recommended installer for Windows 10/11 x64.
+- [MSI installer (~2.5 MB)](/downloads/StorageGenius.msi): MSI build for managed deployments.
+
+## Key facts
+
+- Platform: Windows 10 (1809+) and Windows 11, x64
+- License: Free / MIT
+- Stack: Rust + Tauri + React
+- Installer size: ~1.8 MB
+- Telemetry: none
+- Cloud: none
+- Background processes: none
+- Data flow: 100% local
+
+## Core features
+
+- Smart application insights — flags apps unused for 90+ days with reclaim sizes
+- Per-app cache reclaim — detects Chromium / Electron / system caches and clears them safely
+- Duplicate finder — surfaces same-size file groups across the user's home directory
+- Large file radar — sorts the largest files and offers one-click open or move-to-trash
+- Risk-aware cleaning — every recommendation is tagged Safe / Review / Caution
+- One-click uninstall — runs the registered Windows uninstaller for a selected app
+
+## FAQ summary
+
+- Will it delete anything without asking? No — every action is previewed and explicit; deletions go to the Recycle Bin where possible.
+- Does it phone home? No telemetry, no analytics, no account.
+- How is "unused 90+ days" computed? Storage Genius probes each app's install folder and matching AppData directories for the most recent file modification time; if nothing changed in 90 days, the app is flagged.
+- Are system / driver components affected? No — Microsoft system components and child uninstall entries are filtered out, and Uninstall only appears for apps that registered an uninstaller string.
+- Supported Windows versions? Windows 10 (1809+) and Windows 11, x64.

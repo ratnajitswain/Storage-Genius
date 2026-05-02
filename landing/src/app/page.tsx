@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 
+const SITE = process.env.NEXT_PUBLIC_SITE_URL ?? "https://storagegenius.app";
 const DOWNLOAD_URL = "/downloads/StorageGenius-setup.exe"; // wire to your release artifact
 const VERSION = "1.0.0";
 
@@ -68,8 +69,57 @@ const faqs = [
 ];
 
 export default function Home() {
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": `${SITE}/#organization`,
+        name: "Storage Genius",
+        url: SITE,
+        logo: `${SITE}/logo.svg`,
+      },
+      {
+        "@type": "WebSite",
+        "@id": `${SITE}/#website`,
+        url: SITE,
+        name: "Storage Genius",
+        description:
+          "A smart Windows storage manager that surfaces unused apps, runaway caches, duplicates, and large files — and cleans them safely.",
+        publisher: { "@id": `${SITE}/#organization` },
+        inLanguage: "en-US",
+      },
+      {
+        "@type": "SoftwareApplication",
+        "@id": `${SITE}/#app`,
+        name: "Storage Genius",
+        operatingSystem: "Windows 10, Windows 11",
+        applicationCategory: "UtilityApplication",
+        url: SITE,
+        downloadUrl: `${SITE}${DOWNLOAD_URL}`,
+        softwareVersion: VERSION,
+        fileSize: "1.8 MB",
+        offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+        publisher: { "@id": `${SITE}/#organization` },
+        featureList: features.map((f) => f.title).join(", "),
+      },
+      {
+        "@type": "FAQPage",
+        mainEntity: faqs.map((f) => ({
+          "@type": "Question",
+          name: f.q,
+          acceptedAnswer: { "@type": "Answer", text: f.a },
+        })),
+      },
+    ],
+  };
+
   return (
     <main className="flex-1">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
       {/* ───── Header ───── */}
       <header className="sticky top-0 z-50 backdrop-blur-md bg-[#0a0a0f]/70 border-b border-white/5">
         <div className="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">
